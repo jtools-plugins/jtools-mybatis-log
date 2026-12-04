@@ -91,6 +91,12 @@
                 <li>feat: 新增按 SQL 类型排除打印，可选择不输出 SELECT、INSERT、UPDATE、DELETE</li>
                 <li>fix: 修复 SQL 格式化类型选择 PlSql 时，分页语句仍按 MySQL 的 LIMIT 打印的问题，改为输出 Oracle 11g 的 ROWNUM 分页</li>
             </ul>
+            <h2>Version v1.1.4</h2>
+            <ul>
+                <li>feat: 支持 Java Mapper 接口方法与 XML SQL 语句通过行号栏图标双向跳转，仅在唯一匹配时显示图标</li>
+                <li>feat: 新增按项目保存的 Mapper 导航开关，默认开启，应用设置后立即刷新图标</li>
+                <li>fix: 将设置面板改用标准 Swing 布局，移除对 org.jdesktop（SwingX）的依赖，避免新版 IDEA 因缺少该库而无法加载设置页</li>
+            </ul>
     ]]></change-notes>
     <idea-version since-build="171" until-build="265.*" />
     <!-- Product and plugin compatibility requirements.
@@ -104,5 +110,7 @@
                              displayName="JToolsMybatisLog"
                              id="com.jtools.mybatislog.settings"/>
         <java.programPatcher implementation="com.lhstack.jtools.mybatis.StarterJavaProgramPatcher"/>
+        <codeInsight.lineMarkerProvider language="JAVA" implementationClass="com.lhstack.jtools.mybatis.MapperNavigation"/>
+        <codeInsight.lineMarkerProvider language="XML" implementationClass="com.lhstack.jtools.mybatis.MapperNavigation"/>
     </extensions>
 </idea-plugin>

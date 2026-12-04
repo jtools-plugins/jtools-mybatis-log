@@ -1,5 +1,6 @@
 package com.lhstack.jtools.mybatis
 
+import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer
 import com.intellij.openapi.options.Configurable
 import com.intellij.openapi.options.ConfigurationException
 import com.intellij.openapi.project.Project
@@ -8,6 +9,7 @@ import javax.swing.JComponent
 
 class TempProps {
     var enabled = true
+    var mapperNavigationEnabled = true
     var ansiCode = "92"
     var colorName: String = "亮绿色"
     var configJsonPath: String = ""
@@ -44,7 +46,10 @@ class JToolsMybatisLogConfigurable(val project: Project) : Configurable {
 
     override fun getHelpTopic(): String? = null
 
-    override fun isModified(): Boolean = tempProps.enabled != pluginState.getEnabled() ||
+    override fun isModified(): Boolean = tempProps.mapperNavigationEnabled != pluginState.isMapperNavigationEnabled() ||
+            hasLogChanges()
+
+    private fun hasLogChanges(): Boolean = tempProps.enabled != pluginState.getEnabled() ||
             tempProps.ansiCode != pluginState.getAnsiCode() ||
             tempProps.colorName != pluginState.getColorName() ||
             tempProps.configJsonPath != pluginState.getJsonConfigPath() ||
@@ -55,6 +60,14 @@ class JToolsMybatisLogConfigurable(val project: Project) : Configurable {
      * 静默忽略会让用户以为已保存,而 agent 下次仍读到旧配置。
      */
     override fun apply() {
+        if (hasLogChanges()) applyLogSettings()
+        if (tempProps.mapperNavigationEnabled != pluginState.isMapperNavigationEnabled()) {
+            pluginState.updateMapperNavigationEnabled(tempProps.mapperNavigationEnabled)
+            DaemonCodeAnalyzer.getInstance(project).restart()
+        }
+    }
+
+    private fun applyLogSettings() {
         pluginState.updateEnabled(tempProps.enabled)
         pluginState.updateAnsiCode(tempProps.ansiCode)
         pluginState.updateColorName(tempProps.colorName)
@@ -76,6 +89,7 @@ class JToolsMybatisLogConfigurable(val project: Project) : Configurable {
 
     private fun loadIntoTempProps() {
         tempProps.enabled = pluginState.getEnabled()
+        tempProps.mapperNavigationEnabled = pluginState.isMapperNavigationEnabled()
         tempProps.ansiCode = pluginState.getAnsiCode()
         tempProps.colorName = pluginState.getColorName()
         tempProps.configJsonPath = pluginState.getJsonConfigPath()
