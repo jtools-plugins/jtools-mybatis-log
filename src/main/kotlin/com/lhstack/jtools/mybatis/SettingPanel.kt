@@ -31,7 +31,7 @@ import javax.swing.BoxLayout
 import javax.swing.JLabel
 import javax.swing.JPanel
 import javax.swing.JScrollPane
-import javax.swing.ScrollPaneConstants
+import javax.swing.SwingUtilities
 import javax.swing.UIManager
 import javax.swing.table.DefaultTableModel
 
@@ -230,16 +230,32 @@ class SettingPanel(
                 }
             }
             add(decorator.createPanel())
+            chainTableScrolling()
         })
 
-        add(JScrollPane(content).apply {
-            border = JBUI.Borders.empty()
-            horizontalScrollBarPolicy = ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER
-            verticalScrollBarPolicy = ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED
-            viewport.background = content.background
-        }, BorderLayout.CENTER)
+        // IDEA 的 Settings 已经提供整页滚动，避免再包一层截获滚轮。
+        add(content, BorderLayout.CENTER)
 
         loadConfig()
+    }
+
+    private fun chainTableScrolling() {
+        val tableScroll = SwingUtilities.getAncestorOfClass(JScrollPane::class.java, excludeTable) as? JScrollPane
+            ?: return
+        tableScroll.addMouseWheelListener { event ->
+            val rotation = event.preciseWheelRotation
+            if (event.isShiftDown || rotation == 0.0) return@addMouseWheelListener
+
+            val bar = tableScroll.verticalScrollBar
+            val canScroll = if (rotation < 0) bar.value > bar.minimum else bar.value < bar.maximum - bar.visibleAmount
+            if (canScroll) return@addMouseWheelListener
+
+            val pageScroll = SwingUtilities.getAncestorOfClass(JScrollPane::class.java, tableScroll)
+                ?: return@addMouseWheelListener
+            // 表格无法继续滚动时保留原滚轮方向及精度，交由外层处理。
+            pageScroll.dispatchEvent(SwingUtilities.convertMouseEvent(tableScroll, event, pageScroll))
+            event.consume()
+        }
     }
 
     private fun mutedColor(): java.awt.Color = UIManager.getColor("Label.disabledForeground") ?: java.awt.Color.GRAY
