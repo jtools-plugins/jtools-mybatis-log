@@ -35,16 +35,11 @@ import javax.swing.ScrollPaneConstants
 import javax.swing.UIManager
 import javax.swing.table.DefaultTableModel
 
-class SettingPanel(
-    val project: Project,
-    val tempProps: TempProps,
-    private val navigationUpdated: (Boolean) -> Unit = {},
-    val updated: (TempProps) -> Unit = {}
-) : JPanel(), Disposable {
+class SettingPanel(val project: Project, val tempProps: TempProps, val updated: (TempProps) -> Unit = {}) : JPanel(),
+    Disposable {
 
     val selectBox = JBCheckBox()
     val change = AtomicBoolean(true)
-    private val mapperNavigationCheckBox = JBCheckBox("显示 Mapper 双向跳转图标 (Show Mapper Navigation Icons)")
     val colorPanel = ColorPanel().apply {
         this.setEditable(false)
         this.selectedColor = Const.colorMap[tempProps.ansiCode]
@@ -116,13 +111,6 @@ class SettingPanel(
                 updated.invoke(tempProps)
             }
         }
-        mapperNavigationCheckBox.apply {
-            isSelected = tempProps.mapperNavigationEnabled
-            addActionListener {
-                tempProps.mapperNavigationEnabled = isSelected
-                navigationUpdated(isSelected)
-            }
-        }
         comboBox.selectedItem = tempProps.colorName
         comboBox.addItemListener { e ->
             if (e.stateChange != ItemEvent.SELECTED) {
@@ -144,11 +132,6 @@ class SettingPanel(
         content.add(section("输出", "控制是否打印以及日志颜色") {
             add(optionRow("启用日志", selectBox))
             add(optionRow("日志颜色", inline(comboBox, colorPanel)))
-        })
-        content.add(Box.createVerticalStrut(12))
-
-        content.add(section("编辑器导航 (Editor Navigation)", "在 Mapper 方法与 XML SQL 之间跳转") {
-            add(optionRow("行号栏图标", mapperNavigationCheckBox))
         })
         content.add(Box.createVerticalStrut(12))
 
@@ -426,7 +409,6 @@ class SettingPanel(
         colorPanel.selectedColor = Const.colorMap[tempProps.ansiCode]
         comboBox.selectedItem = tempProps.colorName
         selectBox.isSelected = tempProps.enabled
-        mapperNavigationCheckBox.isSelected = tempProps.mapperNavigationEnabled
         loadConfig()
     }
 

@@ -24,11 +24,9 @@ class PluginImpl : IPlugin {
 
     override fun install() {
         StarterJavaProgramPatcher.registry()
-        MapperNavigation.install()
     }
 
     override fun unInstall() {
-        MapperNavigation.uninstall()
         StarterJavaProgramPatcher.unRegistry()
     }
 
@@ -41,13 +39,12 @@ class PluginImpl : IPlugin {
         val state = PluginState.getInstance(project)
         val tempProps = TempProps().apply {
             enabled = state.getEnabled()
-            mapperNavigationEnabled = state.isMapperNavigationEnabled()
             ansiCode = state.getAnsiCode()
             colorName = state.getColorName()
             configJsonPath = state.getJsonConfigPath()
             configJsonValue = state.getJsonConfigValue()
         }
-        return SettingPanel(project, tempProps, navigationUpdated = { MapperNavigation.setEnabled(project, it) }) {
+        return SettingPanel(project, tempProps) {
             state.updateEnabled(it.enabled)
             state.updateAnsiCode(it.ansiCode)
             state.updateColorName(it.colorName)
@@ -75,8 +72,7 @@ class PluginImpl : IPlugin {
 
     override fun pluginName(): String = "jtools-mybatis-log"
 
-    override fun pluginDesc(): String =
-        "输出 MyBatis 完整 SQL 和执行耗时，支持 Java Mapper 方法与 XML SQL 双向跳转（默认开启，可在设置中关闭）。"
+    override fun pluginDesc(): String = "jtools-mybatis-log"
 
-    override fun pluginVersion(): String = "v1.1.4"
+    override fun pluginVersion(): String = "v1.1.3"
 }

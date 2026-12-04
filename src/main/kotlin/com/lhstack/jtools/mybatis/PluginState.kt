@@ -23,8 +23,6 @@ class PluginState(val properties: PropertiesComponent, val project: Project) {
 
     fun getEnabled(): Boolean = properties.getBoolean("$PROPERTIES_PREFIX.enabled", true)
 
-    fun isMapperNavigationEnabled(): Boolean = properties.getBoolean("$PROPERTIES_PREFIX.mapperNavigationEnabled", true)
-
     fun getAnsiCode(): String = properties.getValue("$PROPERTIES_PREFIX.ansiCode", "92")
 
     fun getColorName(): String = properties.getValue("$PROPERTIES_PREFIX.colorName", "亮绿色")
@@ -55,10 +53,6 @@ class PluginState(val properties: PropertiesComponent, val project: Project) {
 
     fun updateEnabled(enabled: Boolean) {
         properties.setValue("$PROPERTIES_PREFIX.enabled", enabled.toString())
-    }
-
-    fun updateMapperNavigationEnabled(enabled: Boolean) {
-        properties.setValue("$PROPERTIES_PREFIX.mapperNavigationEnabled", enabled.toString())
     }
 
     fun updateAnsiCode(ansiCode: String) {
